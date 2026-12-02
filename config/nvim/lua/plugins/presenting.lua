@@ -57,7 +57,7 @@ return {
           enable = true,
           filetypes = { "md", "markdown", "tex" },
           ignore_buftypes = { "nofile" },
-          ignore_previews = {},
+          raw_previews = {},
 
           modes = { "n", "no", "c" },
           hybrid_modes = {},

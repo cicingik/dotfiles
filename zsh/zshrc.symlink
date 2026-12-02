@@ -1,20 +1,16 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
-export PATH="${HOME}/.pyenv/bin:$PATH"
 export PATH="${HOME}/bin:$PATH"
 export PATH="${HOME}/.local/bin:$PATH"
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export PATH="${HOME}/homebrew/bin:$PATH"
-export PATH="$PYENV_ROOT/shims:$PATH"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="${HOME}/squashfs-root/usr/bin:$PATH"
-export PATH="${HOME}/.duckdb/cli/latest":$PATH
+export PATH="$HOME/.local/bin:$PATH"
 
 export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
 export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
 export USE_GKE_GCLOUD_AUTH_PLUGIN=True
-export NVM_DIR="$HOME/.nvm"
-export PYENV_ROOT="$HOME/.pyenv"
 export EDITOR="nvim"
 export DEVELOMMENT_DIR="$HOME/development"
 export PERSONAL_DIR="$HOME/personal"
@@ -131,29 +127,17 @@ source $ZSH/oh-my-zsh.sh
 #   export EDITOR='mvim'
 # fi
 
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
 eval "$(direnv hook zsh)"
-eval "$(pyenv virtualenv-init -)"
 eval "$(${HOME}/homebrew/bin/brew shellenv)"
+eval "$(mise activate zsh)"
 
 # if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ]; then
 #   tmux a -t base || exec tmux new -s base && exit;
 # fi
 
-[[ -s "$HOME/.gvm/scripts/gvm" ]] && source "$HOME/.gvm/scripts/gvm"
-# Claude Code's shell snapshot drops `_`-prefixed functions, so gvm's cd()
-# override fails there with "_encode: command not found". Use builtin cd.
-[[ -n "$CLAUDECODE" ]] && (( $+functions[cd] )) && unfunction cd
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 [ -f $HOME/bin/fubectl.source ] && source $HOME/bin/fubectl.source
-
-if command -v pyenv 1>/dev/null 2>&1; then
-  eval "$(pyenv init -)"
-fi
 
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
@@ -180,6 +164,12 @@ if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/
 
 # The next line enables shell command completion for gcloud.
 if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/google-cloud-sdk/completion.zsh.inc"; fi
+
+# TypeSpec
+TYPESPEC_PATH="$HOME/.tsp/bin"
+if [ -d "$TYPESPEC_PATH" ]; then
+  export PATH="$HOME/.tsp/bin:$PATH"
+fi
 
 
 autoload -U +X bashcompinit && bashcompinit
@@ -210,10 +200,7 @@ alias dot="cd $PERSONAL_DIR/dotfiles"
 alias mypodman="cd $PERSONAL_DIR/dockerfiles"
 alias brain="nvim $PERSONAL_DIR/amygdala/README.md"
 alias amygdala="cd $PERSONAL_DIR/amygdala"
-alias cfg="cd $HOME/.config"
+alias cfg="cd /mnt/c/Users/dany_ulyssestwo/.config"
 
-# TypeSpec
-TYPESPEC_PATH="$HOME/.tsp/bin"
-if [ -d "$TYPESPEC_PATH" ]; then
-  export PATH="$HOME/.tsp/bin:$PATH"
-fi
+alias claude-personal="CLAUDE_CONFIG_DIR=$HOME/.claude-personal claude"
+alias claude-work="CLAUDE_CONFIG_DIR=$HOME/.claude-work claude"

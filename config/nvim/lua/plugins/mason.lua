@@ -2,6 +2,8 @@ return {
   {
     "williamboman/mason-lspconfig.nvim",
     opts = {
+      -- pyright + ruff cover Python; pylsp duplicated their diagnostics and hover
+      automatic_enable = { exclude = { "pylsp" } },
       -- list of servers for mason to install
       ensure_installed = {
         "ts_ls",

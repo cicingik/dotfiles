@@ -101,10 +101,9 @@ return {
       "rcarriga/nvim-dap-ui",
       "theHamsta/nvim-dap-virtual-text",
       "nvim-telescope/telescope-dap.nvim",
-      "folke/neodev.nvim",
       "leoluz/nvim-dap-go",
       "nvim-neotest/nvim-nio",
-      -- "mfussenegger/nvim-dap-python", -- python adapter
+      "mfussenegger/nvim-dap-python", -- python adapter
       -- "jbyuki/one-small-step-for-vimkind", -- lua adapter
     },
     config = function()
@@ -114,26 +113,37 @@ return {
 
       dapui.setup(dapui_option)
 
+      -- open the UI when a session starts, close it when the session ends
+      dap.listeners.after.event_initialized["dapui_config"] = dapui.open
+      dap.listeners.before.event_terminated["dapui_config"] = dapui.close
+      dap.listeners.before.event_exited["dapui_config"] = dapui.close
 
-      local lldb = {
-        name = "Launch lldb",
-        command = '/bin/lldb', -- adjust as needed, must be absolute path
-        type = "lldb",                -- matches the adapter
-        request = "launch-target",    -- could also attach to a currently running process
-        program = function()
-          return vim.fn.input(
-            "Path to executable: ",
-            vim.fn.getcwd() .. "/",
-            "file"
-          )
-        end,
-        cwd = "${workspaceFolder}",
-        stopOnEntry = false,
-        args = {},
-        runInTerminal = false,
+      -- C / C++ / Rust via lldb-dap (Ubuntu ships it as lldb-dap-<version>)
+      dap.adapters.lldb = {
+        type = "executable",
+        command = vim.fn.exepath("lldb-dap") ~= "" and "lldb-dap" or "lldb-dap-18",
+        name = "lldb",
       }
+      local lldb_launch = {
+        {
+          name = "Launch (lldb)",
+          type = "lldb",
+          request = "launch",
+          program = function()
+            return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+          end,
+          cwd = "${workspaceFolder}",
+          stopOnEntry = false,
+          args = {},
+        },
+      }
+      dap.configurations.c = lldb_launch
+      dap.configurations.cpp = lldb_launch
+      dap.configurations.rust = lldb_launch
 
-      dap.adapters.lldb = lldb
+      -- Python: debugpy from Mason runs the adapter; the debuggee uses the
+      -- active venv ($VIRTUAL_ENV, e.g. from venv-selector) or python3 on PATH
+      require("dap-python").setup(vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python")
 
       -- NOTE: GO Debug Configuration
       dap_go.setup()

@@ -1,27 +1,4 @@
 return {
-  -- gopher
-  {
-    "olexsmir/gopher.nvim",
-    enabled = true,
-    dependencies = {
-      "leoluz/nvim-dap-go",
-    },
-    lazy = false,
-    config = function()
-      local gopher = require("gopher")
-      gopher.setup({
-        commands = {
-          go = "go",
-          gomodifytags = "gomodifytags",
-          gotests = "gotests",
-          impl = "impl",
-          iferr = "iferr",
-        },
-        goimport = "gopls",
-        gofmt = "gopls",
-      })
-    end,
-  },
   -- go
   {
     "ray-x/go.nvim",
@@ -51,7 +28,7 @@ return {
         lsp_on_attach = nil, -- nil: do nothing
         -- if lsp_on_attach is a function: use this function as on_attach function for gopls,
         -- when lsp_cfg is true
-        lsp_keymaps = true, -- true: apply default lsp keymaps
+        lsp_keymaps = false, -- keymaps come from config/lsp.lua
         lsp_codelens = true,
         diagnostic = { -- set diagnostic to false to disable vim.diagnostic setup
           -- in go.nvim
@@ -63,7 +40,7 @@ return {
           update_in_insert = false,
         },
         lsp_inlay_hints = {
-          enable = true,
+          enable = false, -- built-in vim.lsp.inlay_hint (config/lsp.lua) handles this
 
           -- Only show inlay hints for the current line
           only_current_line = false,
@@ -106,7 +83,7 @@ return {
         sign_priority = 7,
         dap_debug = true,
         dap_debug_gui = true,
-        dap_debug_keymap = true, -- true: use keymap for debugger defined in go/dap.lua
+        dap_debug_keymap = false, -- true would remap c/n/s/o/u/p/... during :GoDebug; use <leader>d instead
         -- false: do not use keymap in go/dap.lua.  you must define your own.
         -- windows: use visual studio style of keymap
         dap_vt = true, -- false, true and 'all frames'

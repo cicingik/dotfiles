@@ -1,4 +1,11 @@
 local keymap = vim.keymap -- for conciseness
+
+-- Neovim's default gr* LSP maps make the `gr` below wait for timeoutlen.
+-- Their actions already live on gr / gi / gt / <leader>ca / <leader>rn.
+for _, lhs in ipairs({ "grr", "grn", "gri", "grt", "gra" }) do
+  pcall(keymap.del, "n", lhs)
+end
+pcall(keymap.del, "x", "gra")
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspConfig", {}),
   callback = function(ev)
@@ -32,7 +39,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics bufnr=0<CR>", opts) -- show  diagnostics for file
 
     opts.desc = "Show line diagnostics"
-    keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts) -- show diagnostics for line
+    keymap.set("n", "gl", vim.diagnostic.open_float, opts) -- show diagnostics for line (<leader>d is the debug group)
 
     opts.desc = "Go to previous diagnostic"
     keymap.set("n", "[d", function()

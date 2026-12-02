@@ -10,13 +10,12 @@ vim.keymap.set("n", "K", ":m .-2<CR>==")
 
 -- This is going to get me cancelled
 vim.keymap.set("i", "<C-s>", "<Esc><cmd>w<cr>")
-vim.keymap.set("i", "<C-x>", "<Esc><cmd>q!<cr>")
 
--- Window movement
-vim.keymap.set("n", "<C-h>", "<C-w>h")
-vim.keymap.set("n", "<C-j>", "<C-w>j")
-vim.keymap.set("n", "<C-k>", "<C-w>k")
-vim.keymap.set("n", "<C-l>", "<C-w>l")
+-- Window movement: now handled by lua/plugins/smart-splits.lua (also crosses WezTerm panes)
+-- vim.keymap.set("n", "<C-h>", "<C-w>h")
+-- vim.keymap.set("n", "<C-j>", "<C-w>j")
+-- vim.keymap.set("n", "<C-k>", "<C-w>k")
+-- vim.keymap.set("n", "<C-l>", "<C-w>l")
 
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])

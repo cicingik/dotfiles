@@ -46,3 +46,4 @@ luac.out
 config/wezterm/wezterm-session-manager/
 config/nvim/node_modules/
 config/nvim/yarn.lock
+.claude/

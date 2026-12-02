@@ -49,7 +49,7 @@ return {
         incremental_selection = {
           enable = true,
           keymaps = {
-            init_selection = "<leader>vv",
+            init_selection = "<leader>V",
             node_incremental = "+",
             scope_incremental = false,
             node_decremental = "_",
@@ -70,8 +70,8 @@ return {
               ["ii"] = { query = "@conditional.inner", desc = "inner part of an if statement" },
               ["al"] = { query = "@loop.outer", desc = "around a loop" },
               ["il"] = { query = "@loop.inner", desc = "inner part of a loop" },
-              ["ap"] = { query = "@parameter.outer", desc = "around parameter" },
-              ["ip"] = { query = "@parameter.inner", desc = "inside a parameter" },
+              ["aa"] = { query = "@parameter.outer", desc = "around parameter" },
+              ["ia"] = { query = "@parameter.inner", desc = "inside a parameter" },
             },
             selection_modes = {
               ["@parameter.outer"] = "v",   -- charwise
@@ -88,13 +88,13 @@ return {
             set_jumps = true, -- whether to set jumps in the jumplist
             goto_previous_start = {
               ["[f"] = { query = "@function.outer", desc = "Previous function" },
-              ["[c"] = { query = "@class.outer", desc = "Previous class" },
-              ["[p"] = { query = "@parameter.inner", desc = "Previous parameter" },
+              ["[C"] = { query = "@class.outer", desc = "Previous class" },
+              ["[v"] = { query = "@parameter.inner", desc = "Previous parameter" },
             },
             goto_next_start = {
               ["]f"] = { query = "@function.outer", desc = "Next function" },
-              ["]c"] = { query = "@class.outer", desc = "Next class" },
-              ["]p"] = { query = "@parameter.inner", desc = "Next parameter" },
+              ["]C"] = { query = "@class.outer", desc = "Next class" },
+              ["]v"] = { query = "@parameter.inner", desc = "Next parameter" },
             },
           },
           swap = {

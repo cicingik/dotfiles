@@ -1,38 +1,35 @@
 # Dotfiles
 This is my personal configuration for code in terminal. Including wezterm, zsh, nvim and tmux.
 
-## Requirements
-- [ohmyz](https://ohmyz.sh)
-- [neovim 0.8+](https://neovim.io) 
-- [Nerd Font](https://github.com/ryanoasis/nerd-fonts#font-installation)
-- [Lazy Git](https://github.com/jesseduffield/lazygit)
-- [fd](https://github.com/sharkdp/fd)
-- [ripgrep](https://github.com/BurntSushi/ripgrep)
+[mise](https://mise.jdx.dev) manages everything here:
 
-or you can see: [Brewfile](https://github.com/cicingik/dotfiles/blob/main/homebrew/Brewfile).
+- `mise.toml` links each config into place (`[dotfiles]`), clones oh-my-zsh and the wezterm session manager (`[bootstrap.repos]`), and installs macOS-only Homebrew packages (`[bootstrap.packages]`).
+- `config/mise/config.toml` becomes the global mise config at `~/.config/mise/config.toml`. Its `[tools]` table lists the CLI tools and language runtimes (neovim, lazygit, fd, ripgrep, node, python, go, kubectl, and the rest). It replaces nvm, pyenv, and gvm.
+
+You also need a [Nerd Font](https://github.com/ryanoasis/nerd-fonts#font-installation). On macOS, bootstrap installs Hack Nerd Font.
 
 ## Installation
 
-### Available Commands
 ```bash
-mkdir ~/personal -p
-cd ~/personal
+curl https://mise.run | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+mkdir -p ~/personal && cd ~/personal
 git clone https://github.com/cicingik/dotfiles.git
 cd dotfiles
 
-./install.sh help
+mise trust
+mise bootstrap --dry-run   # preview
+mise bootstrap             # clone repos, link dotfiles, install packages and tools
+```
 
-cicingik dotfiles
-==============================
+When a real file or directory already sits where a link should go, mise stops and lists it. Move it aside, or run `mise dot apply --force` to replace it.
 
-Usage: ./install.sh <command>
+## Day to day
 
-Available commands:
-wezterm : Setup wezterm; overide all existing configuration.
-zsh     : Setup zsh; overide all existing configuration.
-nvim    : Setup nvim; overide all existing configuration.
-tmux    : Setup tmux; overide all existing configuration.
-all     : Setup all dotfiles config; overide all existing configuration.
-
-NOTE: Old configuration will be back up in directory ~/dotfiles-backup
+```bash
+mise dot status        # what is linked, what drifted
+mise dot apply         # relink after adding an entry to [dotfiles]
+mise install           # install tools after editing config/mise/config.toml
+mise upgrade           # upgrade tools
 ```

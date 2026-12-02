@@ -19,19 +19,11 @@ api.nvim_create_autocmd("BufEnter", { command = [[set formatoptions-=cro]] })
 api.nvim_create_autocmd("Filetype", {
   pattern = "mail",
   callback = function()
-    vim.opt.textwidth = 0
-    vim.opt.wrapmargin = 0
-    vim.opt.wrap = true
-    vim.opt.linebreak = true
-    vim.opt.columns = 80
-    vim.opt.colorcolumn = "80"
-  end,
-})
-
--- Highlight on yank
-api.nvim_create_autocmd("TextYankPost", {
-  callback = function()
-    vim.highlight.on_yank()
+    vim.opt_local.textwidth = 0
+    vim.opt_local.wrapmargin = 0
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.colorcolumn = "80"
   end,
 })
 
@@ -67,8 +59,8 @@ api.nvim_create_autocmd(
   {
     pattern = { "*.txt", "*.md", "*.tex" },
     callback = function()
-      vim.opt.spell = true
-      vim.opt.spelllang = "en"
+      vim.opt_local.spell = true
+      vim.opt_local.spelllang = "en"
     end,
   }
 )

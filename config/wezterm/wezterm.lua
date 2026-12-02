@@ -2,7 +2,7 @@ local wezterm = require("wezterm")
 
 local mux = wezterm.mux
 local session_manager = require("wezterm-session-manager/session-manager")
-local claude_usage = require("claude_usage")
+local countdown = require("countdown")
 
 wezterm.on("save_session", function(window)
 	session_manager.save_state(window)
@@ -31,10 +31,10 @@ local SOLID_RIGHT_ARROW = wezterm.nerdfonts.pl_right_hard_divider
 -- local SOLID_LEFT_ARROW = wezterm.nerdfonts.pl_left_hard_divider
 
 -- This is where you actually apply your config choices.
-local XDG_CONFIG_DIR = "$HOME/.config"
--- local CURRENTS_WALLPAPER = "/wezterm/wallpaper/GMezaAQbIAALZEl.jpeg"
-local CURRENTS_WALLPAPER = "/wezterm/wallpaper/GZCYVN9acAACfwu.jpeg"
-config.window_background_image = XDG_CONFIG_DIR .. CURRENTS_WALLPAPER
+-- local XDG_CONFIG_DIR = "/Users/dany_ulyssestwo/.config"
+-- local CURRENTS_WALLPAPER = "/wallpaper/GMezaAQbIAALZEl.jpeg"
+local CURRENTS_WALLPAPER = "/wallpaper/GZCYVN9acAACfwu.jpeg"
+config.window_background_image = wezterm.config_dir .. CURRENTS_WALLPAPER
 
 -- Color palette for the backgrounds of each cell
 -- ref: https://colorswall.com/palette/228122
@@ -66,8 +66,9 @@ local kube = "󱃾  " --'🌈'
 local battery = "🔋"
 local charging = "⚡"
 local active_workspace = "🌊 "
--- local motion = { "🌕", "🌖", "🌗", "🌘", "🌑", "🌒", "🌓", "🌔" }
-local motion = { "🔥", "🧨", "💥", "✨", "🔥" }
+local leader_icon = "󰌌 LEADER"
+local motion = { "🌕", "🌖", "🌗", "🌘", "🌑", "🌒", "🌓", "🌔" }
+-- local motion = { "🔥", "🧨", "💥", "✨", "🔥" }
 
 -- Foreground color for the text across the fade
 local text_fg = black
@@ -79,7 +80,7 @@ config.adjust_window_size_when_changing_font_size = true
 config.default_cursor_style = "BlinkingBar"
 config.automatically_reload_config = true
 config.enable_scroll_bar = true
-config.scrollback_lines = 5000
+config.scrollback_lines = 50000
 config.window_close_confirmation = "NeverPrompt"
 
 -- Colour
@@ -102,12 +103,12 @@ config.colors = {
 -- Font
 config.font = wezterm.font({
 	family = "JetBrains Mono",
-	-- weight = 'Bold',
+	-- weight = "Bold",
 	stretch = "Condensed",
 })
 config.font_size = 9
-config.freetype_load_target = "Normal" ---@type 'Normal'|'Light'|'Mono'|'HorizontalLcd'
-config.freetype_render_target = "Normal" ---@type 'Normal'|'Light'|'Mono'|'HorizontalLcd'
+config.freetype_load_target = "Light" ---@type 'Normal'|'Light'|'Mono'|'HorizontalLcd'
+config.freetype_render_target = "Light" ---@type 'Normal'|'Light'|'Mono'|'HorizontalLcd'
 
 -- Tab bar
 config.use_fancy_tab_bar = false
@@ -116,8 +117,7 @@ config.switch_to_last_active_tab_when_closing_tab = true
 
 -- Color Scheme
 config.window_background_opacity = 1.0
-config.color_scheme = "Kanagawa (Gogh)"
-config.switch_to_last_active_tab_when_closing_tab = true
+config.color_scheme = "Kanagawa Dragon (Gogh)"
 
 config.window_background_image_hsb = {
 	-- Darken the background image
@@ -138,18 +138,60 @@ config.window_padding = {
 }
 config.inactive_pane_hsb = {
 	saturation = 0.7,
-	brightness = 0.6,
+	brightness = 0.8,
 }
+
+-- Rendering
+config.front_end = "WebGpu"
+config.max_fps = 120
+
+-- Tab bar only shows up once a second tab is open
+config.hide_tab_bar_if_only_one_tab = false
+
+-- Clickable links (CTRL+Click, see mouse_bindings below)
+config.hyperlink_rules = wezterm.default_hyperlink_rules()
+-- file.lua:42 -> open in nvim at that line (handled by the open-uri event below)
+table.insert(config.hyperlink_rules, {
+	regex = [[\b([\w./~-]+\.\w+):(\d+)\b]],
+	format = "editfile://$1:$2",
+})
+-- "owner/repo" in quotes (lazy.nvim plugin specs) -> GitHub
+table.insert(config.hyperlink_rules, {
+	regex = [=[["']([\w\d][-\w\d]+)/([-\w\d\.]+)["']]=],
+	format = "https://github.com/$1/$2",
+})
+
+wezterm.on("open-uri", function(window, pane, uri)
+	local path, line = uri:match("^editfile://(.+):(%d+)$")
+	if not path then
+		return -- not ours: let WezTerm open it normally
+	end
+	local cwd
+	local url = pane:get_current_working_dir()
+	if url then
+		cwd = type(url) == "userdata" and url.file_path or tostring(url):gsub("^file://[^/]*", "")
+	end
+	local quoted = "'" .. path:gsub("'", "'\\''") .. "'"
+	window:perform_action(
+		wezterm.action.SpawnCommandInNewTab({
+			domain = "CurrentPaneDomain",
+			cwd = cwd,
+			args = { "zsh", "-ic", "exec nvim +" .. line .. " -- " .. quoted },
+		}),
+		pane
+	)
+	return false
+end)
 
 config.default_workspace = "development"
 -- Persistent sessions (tmux-like): the GUI attaches to a background
 -- wezterm-mux-server. Closing/crashing the GUI keeps tabs, panes and running
 -- processes alive; reopening WezTerm re-attaches to them.
-config.unix_domains = {
-	{ name = "unix" },
-}
-config.default_gui_startup_args = { "connect", "unix" }
-
+-- config.unix_domains = {
+-- 	{ name = "unix" },
+-- }
+-- config.default_gui_startup_args = { "connect", "unix" }
+--
 config.wsl_domains = {
 	{
 		-- The name of this specific domain.  Must be unique amonst all types
@@ -169,7 +211,7 @@ config.wsl_domains = {
 		-- The current working directory to use when spawning commands, if
 		-- the SpawnCommand doesn't otherwise specify the directory.
 
-		default_cwd = "$HOME",
+		default_cwd = "/home/dany_ulysses",
 
 		-- The default command to run, if the SpawnCommand doesn't otherwise
 		-- override it.  Note that you may prefer to use `chsh` to set the
@@ -186,43 +228,48 @@ config.default_domain = "WSL:Ubuntu-24.04"
 -- domain can't honor a Linux cwd (Windows checks and drops the path), so the
 -- cwd travels as a `wsl.exe --cd` argument instead. wezterm.gui is nil only
 -- inside wezterm-mux-server.
-local WSL_DISTRO = "Ubuntu-24.04"
-local function wsl_args(cwd)
-	return { "wsl.exe", "--distribution", WSL_DISTRO, "--cd", cwd or "~" }
-end
-if not wezterm.gui then
-	config.default_prog = wsl_args()
-end
+-- local WSL_DISTRO = "Ubuntu-24.04"
+-- local function wsl_args(cwd)
+-- 	return { "wsl.exe", "--distribution", WSL_DISTRO, "--cd", cwd or "~" }
+-- end
+-- if not wezterm.gui then
+-- 	config.default_prog = wsl_args()
+-- end
 
 -- Linux path of a pane's cwd (from OSC 7), or nil if the shell hasn't reported one.
-local function pane_cwd(pane)
-	local url = pane:get_current_working_dir()
-	if not url then
-		return nil
-	end
-	if type(url) == "userdata" then
-		return url.file_path
-	end
-	return (tostring(url):gsub("^file://[^/]*", ""))
-end
+-- local function pane_cwd(pane)
+-- 	local url = pane:get_current_working_dir()
+-- 	if not url then
+-- 		return nil
+-- 	end
+-- 	if type(url) == "userdata" then
+-- 		return url.file_path
+-- 	end
+-- 	return (tostring(url):gsub("^file://[^/]*", ""))
+-- end
 
-local function spawn_wsl_tab()
-	return wezterm.action_callback(function(window, pane)
-		window:perform_action(wezterm.action.SpawnCommandInNewTab({ args = wsl_args(pane_cwd(pane)) }), pane)
-	end)
-end
-
-local function split_wsl(direction)
-	return wezterm.action_callback(function(window, pane)
-		window:perform_action(
-			wezterm.action.SplitPane({ direction = direction, command = { args = wsl_args(pane_cwd(pane)) } }),
-			pane
-		)
-	end)
-end
+-- local function spawn_wsl_tab()
+-- 	return wezterm.action_callback(function(window, pane)
+-- 		window:perform_action(wezterm.action.SpawnCommandInNewTab({ args = wsl_args(pane_cwd(pane)) }), pane)
+-- 	end)
+-- end
+--
+-- local function split_wsl(direction)
+-- 	return wezterm.action_callback(function(window, pane)
+-- 		window:perform_action(
+-- 			wezterm.action.SplitPane({ direction = direction, command = { args = wsl_args(pane_cwd(pane)) } }),
+-- 			pane
+-- 		)
+-- 	end)
+-- end
 
 wezterm.on("update-right-status", function(window)
 	local cells = {}
+
+	-- Shows while the leader key (CTRL+a) is waiting for its second key
+	if window:leader_is_active() then
+		table.insert(cells, leader_icon)
+	end
 
 	local interval = wezterm.strftime("%S")
 	interval = tonumber(interval)
@@ -232,34 +279,7 @@ wezterm.on("update-right-status", function(window)
 	end
 	table.insert(cells, motion[idx + 1])
 
-	-- Claude usage bars
-	for _, c in ipairs(claude_usage.cells()) do
-		table.insert(cells, c)
-	end
-
-	-- local ctx = "N/A"
-	-- local handle_kcs = io.popen('wsl.exe -d Ubuntu-24.04 -- bash -lc "kubectl config current-context config current-context"')
-	-- if handle_kcs then
-	-- 	ctx = handle_kcs:read("*a"):match("^%s*(.-)%s*$")
-	-- 	handle_kcs:close()
-	-- end
-
-	-- local namespace = "N/A"
-	-- local handle_ns = io.popen("/usr/local/bin/kubectl config view --minify --output 'jsonpath={..namespace}'")
-	-- if handle_ns then
-	-- 	namespace = handle_ns:read("*a"):match("^%s*(.-)%s*$")
-	-- 	handle_ns:close()
-	-- end
-
-	local pane = window:active_pane()
-	local vars = pane:get_user_vars()
-
-	-- user vars can be nil (e.g. right after attaching to the mux server)
-	local ctx, namespace = vars.K8S_CTX or "-", vars.K8S_NS or "-"
-	table.insert(cells, kube .. ctx .. "   " .. namespace .. " ")
-
-	local date = wezterm.strftime("%a %b %-d %H:%M:%S")
-	table.insert(cells, date)
+	table.insert(cells, countdown.cell())
 
 	local bat = ""
 	for _, b in ipairs(wezterm.battery_info()) do
@@ -273,8 +293,17 @@ wezterm.on("update-right-status", function(window)
 		table.insert(cells, bat)
 	end
 
-	-- local workspace = window:active_workspace()
-	table.insert(cells, active_workspace)
+	local date = wezterm.strftime("%a %b %-d %H:%M:%S")
+	table.insert(cells, date)
+
+	local pane = window:active_pane()
+	local vars = pane:get_user_vars()
+
+	-- user vars can be nil (e.g. right after attaching to the mux server)
+	local ctx, namespace = vars.K8S_CTX or "-", vars.K8S_NS or "-"
+	table.insert(cells, kube .. ctx .. "   " .. namespace .. " ")
+
+	table.insert(cells, active_workspace .. window:active_workspace())
 
 	-- The elements to be formatted
 	local elements = {}
@@ -338,21 +367,60 @@ config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 1000 }
 local act = wezterm.action
 config.keys = {
 	-- Pane Configuration
-	{ key = "t", mods = "LEADER", action = spawn_wsl_tab() },
-	{ key = "\\", mods = "LEADER", action = split_wsl("Right") },
-	{ key = "-", mods = "LEADER", action = split_wsl("Down") },
+	-- { key = "t", mods = "LEADER", action = spawn_wsl_tab() },
+	-- { key = "\\", mods = "LEADER", action = split_wsl("Right") },
+	-- { key = "-", mods = "LEADER", action = split_wsl("Down") },
+	{ key = "t", mods = "LEADER", action = act.SpawnTab("CurrentPaneDomain") },
+	{ key = "\\", mods = "LEADER", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	{ key = "-", mods = "LEADER", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
 	{ key = "q", mods = "LEADER", action = act.CloseCurrentPane({ confirm = false }) },
 	{ key = "w", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "WORKSPACES" }) },
-	-- Detach this window from the mux server (sessions keep running, like tmux detach)
-	{ key = "d", mods = "LEADER", action = act.DetachDomain({ DomainName = "unix" }) },
-	-- Force-refresh Claude usage in the status bar
+	-- Press CTRL+a twice to send CTRL+a to the shell (beginning of line)
+	{ key = "a", mods = "LEADER|CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },
+
+	-- Pane navigation (vim keys)
+	{ key = "h", mods = "LEADER", action = act.ActivatePaneDirection("Left") },
+	{ key = "j", mods = "LEADER", action = act.ActivatePaneDirection("Down") },
+	{ key = "k", mods = "LEADER", action = act.ActivatePaneDirection("Up") },
+	{ key = "l", mods = "LEADER", action = act.ActivatePaneDirection("Right") },
+	-- Pane resize
+	{ key = "H", mods = "LEADER|SHIFT", action = act.AdjustPaneSize({ "Left", 5 }) },
+	{ key = "J", mods = "LEADER|SHIFT", action = act.AdjustPaneSize({ "Down", 5 }) },
+	{ key = "K", mods = "LEADER|SHIFT", action = act.AdjustPaneSize({ "Up", 5 }) },
+	{ key = "L", mods = "LEADER|SHIFT", action = act.AdjustPaneSize({ "Right", 5 }) },
+	-- Zoom the current pane
+	{ key = "z", mods = "LEADER", action = act.TogglePaneZoomState },
+
+	-- Tabs
 	{
-		key = "u",
+		key = ",",
 		mods = "LEADER",
-		action = wezterm.action_callback(function()
-			claude_usage.invalidate()
-		end),
+		action = act.PromptInputLine({
+			description = "Enter new name for tab",
+			action = wezterm.action_callback(function(window, _, line)
+				if line then
+					window:active_tab():set_title(line)
+				end
+			end),
+		}),
 	},
+
+	-- Copy mode (vim keys, v to select, y to yank), QuickSelect, command palette
+	{ key = "[", mods = "LEADER", action = act.ActivateCopyMode },
+	{ key = "f", mods = "LEADER", action = act.QuickSelect },
+	{ key = " ", mods = "LEADER", action = act.ActivateCommandPalette },
+
+	-- Detach this window from the mux server (sessions keep running, like tmux detach)
+	-- Unused: needs config.unix_domains, which is off above.
+	-- { key = "d", mods = "LEADER", action = act.DetachDomain({ DomainName = "unix" }) },
+	-- Force-refresh Claude usage in the status bar
+	-- {
+	-- 	key = "u",
+	-- 	mods = "LEADER",
+	-- 	action = wezterm.action_callback(function()
+	-- 		claude_usage.invalidate()
+	-- 	end),
+	-- },
 	{
 		key = "r",
 		mods = "LEADER",
@@ -366,22 +434,38 @@ config.keys = {
 		}),
 	},
 
-	-- Session manager bindings
-	-- {
-	-- 	key = "s",
-	-- 	mods = "LEADER",
-	-- 	action = wezterm.action({ EmitEvent = "save_session" }),
-	-- },
-	-- {
-	-- 	key = "l",
-	-- 	mods = "LEADER",
-	-- 	action = wezterm.action({ EmitEvent = "load_session" }),
-	-- },
-	-- {
-	-- 	key = "r",
-	-- 	mods = "LEADER",
-	-- 	action = wezterm.action({ EmitEvent = "restore_session" }),
-	-- },
+	-- Session manager bindings (l is pane-right, r is rename, so use s / S / R)
+	{ key = "s", mods = "LEADER", action = act.EmitEvent("save_session") },
+	{ key = "S", mods = "LEADER|SHIFT", action = act.EmitEvent("load_session") },
+	{ key = "R", mods = "LEADER|SHIFT", action = act.EmitEvent("restore_session") },
 }
+
+-- LEADER + 1..9 -> jump to tab N
+for i = 1, 9 do
+	table.insert(config.keys, { key = tostring(i), mods = "LEADER", action = act.ActivateTab(i - 1) })
+end
+
+-- CTRL + h/j/k/l -> move between panes, shared with nvim (smart-splits.nvim).
+-- The key goes to the program instead when the pane runs nvim (IS_NVIM user
+-- var) or when there is no pane that way, so CTRL+l still clears a lone shell.
+local function nav(key, direction)
+	return {
+		key = key,
+		mods = "CTRL",
+		action = wezterm.action_callback(function(window, pane)
+			local in_nvim = pane:get_user_vars().IS_NVIM == "true"
+			local neighbor = window:active_tab():get_pane_direction(direction)
+			if in_nvim or not neighbor then
+				window:perform_action(act.SendKey({ key = key, mods = "CTRL" }), pane)
+			else
+				window:perform_action(act.ActivatePaneDirection(direction), pane)
+			end
+		end),
+	}
+end
+table.insert(config.keys, nav("h", "Left"))
+table.insert(config.keys, nav("j", "Down"))
+table.insert(config.keys, nav("k", "Up"))
+table.insert(config.keys, nav("l", "Right"))
 
 return config

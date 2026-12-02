@@ -2,7 +2,7 @@ return {
   {
     "folke/zen-mode.nvim",
     config = function()
-      require("zen-mode").setup {
+      require("zen-mode").setup({
         window = {
           backdrop = 1,
           height = 1,
@@ -15,22 +15,22 @@ return {
             cursorline = false,
           },
         },
-      }
+      })
 
-      require("twilight").setup {
+      require("twilight").setup({
         context = -1,
         treesitter = true,
-      }
+      })
     end,
   },
 
   {
     "folke/twilight.nvim",
     config = function()
-      require("twilight").setup {
+      require("twilight").setup({
         context = -1,
         treesitter = true,
-      }
+      })
     end,
   },
 }

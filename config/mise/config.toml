@@ -1,0 +1,45 @@
+# Global mise config. `mise dot apply` links it to ~/.config/mise/config.toml,
+# so these tools are on PATH in every directory.
+
+[settings]
+# Keep honoring .nvmrc / .python-version / .go-version files from nvm, pyenv and gvm days.
+idiomatic_version_file_enable_tools = ["node", "python", "go"]
+
+[tools]
+# languages
+node = "lts"
+python = "3.15.2"
+go = "latest"
+bun = "latest"
+lua = "5.1"
+
+# editor and shell
+neovim = "0.12.6"
+tree-sitter = "0.27.2" # CLI; kulala.nvim builds its http grammar with it
+lazygit = "latest"
+fd = "latest"
+ripgrep = "latest"
+fzf = "latest"
+direnv = "latest"
+btop = "latest"
+fastfetch = "latest"
+"npm:diff-so-fancy" = "latest"
+
+# data
+jq = "latest"
+yq = "latest"
+duckdb = "latest"
+
+# kubernetes and infra
+kubectl = "latest"
+kubectx = "latest"
+krew = "latest"
+helm = "latest"
+k9s = "latest"
+"github:atombender/ktail" = "latest"
+vault = "latest"
+podman = "latest"
+
+# python cli
+pre-commit = "latest"
+cookiecutter = "latest"

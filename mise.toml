@@ -1,0 +1,42 @@
+# Machine setup for this repo. From the repo root:
+#   mise trust && mise bootstrap --dry-run && mise bootstrap
+# CLI tools live in config/mise/config.toml, which [dotfiles] links as the global mise config.
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git" }
+"config/wezterm/wezterm-session-manager" = { url = "https://github.com/danielcopper/wezterm-session-manager.git" }
+
+[dotfiles]
+"~/.config/mise/config.toml" = "config/mise/config.toml"
+"~/.zshrc" = "zsh/zshrc.symlink"
+"~/.oh-my-zsh/custom/themes/cicingik.zsh-theme" = "zsh/cicingik.zsh-theme"
+"~/.tmux.conf" = "tmux/tmux.conf.symlink"
+"~/.tmux.conf.local" = "tmux/tmux.conf.local.symlink"
+"~/.kube.tmux" = "tmux/kube.tmux.symlink"
+"~/.config/nvim" = "config/nvim"
+"~/.config/wezterm" = "config/wezterm"
+
+# Host packages with no mise tool, macOS only.
+[bootstrap.packages]
+"brew:fswatch" = { os = "macos" }
+"brew:gcc" = { os = "macos" }
+"brew:gnu-sed" = { os = "macos" }
+"brew:gnupg" = { os = "macos" }
+"brew:gnupg@1.4" = { os = "macos" }
+"brew:libmagic" = { os = "macos" }
+"brew:llvm" = { os = "macos" }
+"brew:llvm@17" = { os = "macos" }
+"brew:luarocks" = { os = "macos" }
+"brew:mercurial" = { os = "macos" }
+"brew:nmap" = { os = "macos" }
+"brew:openvpn" = { os = "macos" }
+"brew:pinentry-mac" = { os = "macos" }
+"brew:pkgconf" = { os = "macos" }
+"brew:pngpaste" = { os = "macos" }
+"brew:poppler" = { os = "macos" }
+"brew:telnet" = { os = "macos" }
+"brew:wget" = { os = "macos" }
+"brew:xdotool" = { os = "macos" }
+"brew:zsh" = { os = "macos" }
+"brew:eddieantonio/eddieantonio/imgcat" = { os = "macos" }
+"brew-cask:font-hack-nerd-font" = { os = "macos" }
